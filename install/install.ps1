@@ -84,8 +84,8 @@ try {
     Write-Host ""
     Write-Host "For auto-updates, use the marketplace instead:" -ForegroundColor Yellow
     Write-Host "  In Claude Code:" -ForegroundColor White
-    Write-Host "    /plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification" -ForegroundColor Cyan
-    Write-Host "    /plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification" -ForegroundColor Cyan
+    Write-Host "    /plugin marketplace add kirollosatef/quadruple-verification" -ForegroundColor Cyan
+    Write-Host "    /plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification" -ForegroundColor Cyan
     Write-Host ""
 } catch {
     Write-Host "WARNING: Verification failed, but plugin is installed" -ForegroundColor Yellow

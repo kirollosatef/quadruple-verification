@@ -70,4 +70,4 @@ Check which version you're running by looking at the changelog or package.json:
 cat package.json | grep version
 ```
 
-Compare against the [latest release](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/blob/master/CHANGELOG.md).
+Compare against the [latest release](https://github.com/kirollosatef/quadruple-verification/blob/master/CHANGELOG.md).

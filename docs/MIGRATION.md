@@ -67,7 +67,7 @@ Toggle individual review sections:
 
 1. Update the plugin:
    ```
-   /plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification
+   /plugin marketplace add kirollosatef/quadruple-verification
    ```
    Or: `npx @customgpt/claude-quadruple-verification`
 

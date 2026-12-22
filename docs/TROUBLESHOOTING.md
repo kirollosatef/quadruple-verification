@@ -20,8 +20,8 @@ Download from [nodejs.org](https://nodejs.org).
 
 **Fix:**
 1. Make sure you're running the command inside Claude Code (not a regular terminal)
-2. Add the marketplace first: `/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification`
-3. Then install: `/plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification`
+2. Add the marketplace first: `/plugin marketplace add kirollosatef/quadruple-verification`
+3. Then install: `/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification`
 4. Check that Claude Code is up to date
 
 ### npx install fails

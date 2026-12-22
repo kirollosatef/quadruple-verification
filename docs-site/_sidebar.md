@@ -22,5 +22,5 @@
   - [Changelog](changelog.md)
 
 - **Links**
-  - [![GitHub](https://img.shields.io/badge/GitHub-repo-181717?logo=github)](https://github.com/kirollosatef/customgpt-claude-quadruple-verification)
-  - [Home Page](/customgpt-claude-quadruple-verification/)
+  - [![GitHub](https://img.shields.io/badge/GitHub-repo-181717?logo=github)](https://github.com/kirollosatef/quadruple-verification)
+  - [Home Page](/quadruple-verification/)

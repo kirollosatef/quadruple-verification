@@ -91,8 +91,8 @@ if node "$TARGET_DIR/install/verify.mjs"; then
     echo ""
     echo -e "${YELLOW}For auto-updates, use the marketplace instead:${NC}"
     echo -e "  In Claude Code:"
-    echo -e "    ${CYAN}/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification${NC}"
-    echo -e "    ${CYAN}/plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification${NC}"
+    echo -e "    ${CYAN}/plugin marketplace add kirollosatef/quadruple-verification${NC}"
+    echo -e "    ${CYAN}/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification${NC}"
     echo ""
 else
     echo -e "${YELLOW}WARNING: Verification had issues, but plugin is installed${NC}"

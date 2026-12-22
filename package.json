@@ -52,11 +52,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kirollosatef/customgpt-claude-quadruple-verification"
+    "url": "https://github.com/kirollosatef/quadruple-verification"
   },
-  "homepage": "https://kirollosatef.github.io/customgpt-claude-quadruple-verification/",
+  "homepage": "https://kirollosatef.github.io/quadruple-verification/",
   "bugs": {
-    "url": "https://github.com/kirollosatef/customgpt-claude-quadruple-verification/issues"
+    "url": "https://github.com/kirollosatef/quadruple-verification/issues"
   },
   "funding": {
     "type": "github",

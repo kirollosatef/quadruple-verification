@@ -92,6 +92,24 @@ const CYCLE1_RULES = [
     appliesTo: 'file-write',
     fileExtensions: ['.rb'],
     message: 'Code contains a Ruby binding.pry debug statement. Remove debug statements before committing.'
+  },
+  {
+    id: 'no-print-py',
+    description: 'Block print() debug statements in Python production code',
+    pattern: /\bprint\s*\(/,
+    appliesTo: 'file-write',
+    fileExtensions: ['.py', '.pyi'],
+    excludeTestFiles: true,
+    message: 'Python code contains print(). Use the logging module (logger.debug/info) instead of print() in production code.'
+  },
+  {
+    id: 'no-bare-assert-py',
+    description: 'Block bare assert statements in Python (disabled under python -O)',
+    pattern: /^\s*assert\b/m,
+    appliesTo: 'file-write',
+    fileExtensions: ['.py', '.pyi'],
+    excludeTestFiles: true,
+    message: 'Python code uses an assert statement, which is silently disabled when run with -O. Raise an explicit exception (e.g. ValueError) instead.'
   }
 ];
 
@@ -202,8 +220,8 @@ const CYCLE2_RULES = [
  * @param {object} config - Configuration with enabled/disabled rules
  * @returns {Array<{ruleId: string, message: string, cycle: number|string, fix?: string}>} - Array of violations
  */
-export function runCycle1(content, fileExt, context, config = {}) {
-  return _runRules(CYCLE1_RULES, content, fileExt, context, config);
+export function runCycle1(content, fileExt, context, config = {}, filePath = '') {
+  return _runRules(CYCLE1_RULES, content, fileExt, context, config, filePath);
 }
 
 /**
@@ -231,7 +249,14 @@ export function getAllRules() {
 
 // ─── Internal ─────────────────────────────────────────────────────────────
 
-function _runRules(rules, content, fileExt, context, config) {
+// Python test files (pytest, unittest): bare asserts and print() are normal there.
+function isPythonTestFile(filePath) {
+  if (!filePath) return false;
+  const name = filePath.split(/[\\/]/).pop();
+  return /(^|[\\/])tests?[\\/]/.test(filePath) || /^test_.*\.pyi?$/.test(name) || /_test\.pyi?$/.test(name) || name === 'conftest.py';
+}
+
+function _runRules(rules, content, fileExt, context, config, filePath = '') {
   const violations = [];
   const disabledRules = config.disabledRules || [];
 
@@ -246,6 +271,9 @@ function _runRules(rules, content, fileExt, context, config) {
     if (rule.fileExtensions && fileExt) {
       if (!rule.fileExtensions.includes(fileExt)) continue;
     }
+
+    // Production-only rules skip test files
+    if (rule.excludeTestFiles && isPythonTestFile(filePath)) continue;
 
     // Test pattern against content
     const match = rule.pattern.exec(content);

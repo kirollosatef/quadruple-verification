@@ -27,7 +27,7 @@ export function checkOperation({ content, context, filePath = '' }, config = {})
 
   const fileExt = getFileExtension(filePath);
   return [
-    ...(config.cycle1?.enabled === false ? [] : runCycle1(content, fileExt, context, config)),
+    ...(config.cycle1?.enabled === false ? [] : runCycle1(content, fileExt, context, config, filePath)),
     ...(config.cycle2?.enabled === false ? [] : runCycle2(content, fileExt, context, config))
   ];
 }

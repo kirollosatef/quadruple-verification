@@ -110,6 +110,33 @@ async function fetchUsers(): Promise<User[]> {
 }
 ```
 
+### `no-print-py`
+**Block `print()` debug statements in Python (.py, .pyi)**
+
+Blocked:
+```python
+print('debug:', result)
+```
+
+Allowed:
+```python
+logger.debug('result=%s', result)
+```
+
+### `no-bare-assert-py`
+**Block bare `assert` statements in Python (.py, .pyi)** — asserts are silently disabled under `python -O`. Test files (`tests/`, `test_*.py`, `*_test.py`, `conftest.py`) are exempt, as they are for `no-print-py`.
+
+Blocked:
+```python
+assert user is not None
+```
+
+Allowed:
+```python
+if user is None:
+    raise ValueError('user required')
+```
+
 ---
 
 ## Cycle 2 — Security

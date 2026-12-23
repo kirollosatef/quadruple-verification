@@ -190,6 +190,67 @@ describe('Cycle 1 — Code Quality Rules', () => {
     });
   });
 
+  describe('no-print-py', () => {
+    it('should block print() in Python', () => {
+      const violations = runCycle1("print('debug:', result)", '.py', 'file-write');
+      assert.ok(violations.some(v => v.ruleId === 'no-print-py'));
+    });
+
+    it('should block print() in .pyi files', () => {
+      const violations = runCycle1("print(f'user_id={user_id}')", '.pyi', 'file-write');
+      assert.ok(violations.some(v => v.ruleId === 'no-print-py'));
+    });
+
+    it('should allow logging calls', () => {
+      const violations = runCycle1("logger.debug('result=%s', result)", '.py', 'file-write');
+      assert.ok(!violations.some(v => v.ruleId === 'no-print-py'));
+    });
+
+    it('should not fire on JS/TS files', () => {
+      const violations = runCycle1("print('hello')", '.js', 'file-write');
+      assert.ok(!violations.some(v => v.ruleId === 'no-print-py'));
+    });
+
+    it('should allow print() in Python test files', () => {
+      const violations = runCycle1("print('debug:', result)", '.py', 'file-write', {}, 'tests/test_users.py');
+      assert.ok(!violations.some(v => v.ruleId === 'no-print-py'));
+    });
+  });
+
+  describe('no-bare-assert-py', () => {
+    it('should block assert statements in Python', () => {
+      const violations = runCycle1('assert user is not None', '.py', 'file-write');
+      assert.ok(violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+
+    it('should block indented assert with message', () => {
+      const code = "def f(items):\n    assert len(items) > 0, 'must have items'\n";
+      const violations = runCycle1(code, '.py', 'file-write');
+      assert.ok(violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+
+    it('should allow explicit exception raising', () => {
+      const code = "if user is None:\n    raise ValueError('user required')\n";
+      const violations = runCycle1(code, '.py', 'file-write');
+      assert.ok(!violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+
+    it('should not fire on JS/TS files', () => {
+      const violations = runCycle1('assert(user !== null);', '.js', 'file-write');
+      assert.ok(!violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+
+    it('should allow bare assert in Python test files', () => {
+      const violations = runCycle1('assert user is not None', '.py', 'file-write', {}, 'tests/test_users.py');
+      assert.ok(!violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+
+    it('should still block bare assert in production Python files', () => {
+      const violations = runCycle1('assert user is not None', '.py', 'file-write', {}, 'app/users.py');
+      assert.ok(violations.some(v => v.ruleId === 'no-bare-assert-py'));
+    });
+  });
+
   describe('clean code passes', () => {
     it('should approve clean TypeScript code', () => {
       const cleanCode = `

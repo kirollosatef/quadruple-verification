@@ -2,6 +2,16 @@
 
 All notable changes to the CustomGPT Quadruple Verification plugin.
 
+## [2.3.0] - 2026-12-23
+
+### Changed
+- **The plugin is now called `quadruple-verification`** (was `customgpt-claude-quadruple-verification`). Claude Code moves existing installs over when the marketplace updates. If an admin manages your settings, they need to change the name in `enabledPlugins` themselves.
+
+### Fixed
+- **`npx` and the install scripts now really install the plugin.** They used to copy files to `~/.claude/plugins/`, which Claude Code does not load, so nothing was checked. If you installed that way, run the installer again.
+- The team setup file used a setting that Claude Code does not have. It now uses `extraKnownMarketplaces` and `enabledPlugins`.
+- Docs no longer claim that updates are automatic by default.
+
 ## [2.2.4] - 2026-12-23
 
 ### Fixed

@@ -22,14 +22,14 @@ Four verification cycles run automatically on every Claude Code operation:
 
 #### **Marketplace (Recommended)**
 
-Two commands inside Claude Code — includes auto-updates:
+Two commands inside Claude Code:
 
 ```
 /plugin marketplace add kirollosatef/quadruple-verification
-/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
+/plugin install quadruple-verification@customgpt-quadruple-verification
 ```
 
-That's it. The plugin auto-updates every session.
+That's it. See [Updates](guide/auto-updates.md) to get new versions automatically.
 
 #### **npx**
 

@@ -2,7 +2,7 @@
   - [Home](/)
   - [Quick Start](guide/quick-start.md)
   - [Team Setup](guide/team-setup.md)
-  - [Auto-Updates](guide/auto-updates.md)
+  - [Updates](guide/auto-updates.md)
 
 - **Verification Cycles**
   - [Overview](cycles/overview.md)

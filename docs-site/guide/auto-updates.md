@@ -1,73 +1,34 @@
-# Auto-Updates
+# Updates
 
-How the plugin stays up to date depends on your installation method.
+## Turn On Auto-Update
 
-## Update Behavior by Install Method
+Claude Code only auto-updates third-party marketplaces when you ask it to:
 
-| Method | Update Mechanism | Action Required |
-|--------|-----------------|-----------------|
-| **Marketplace** | Auto-updates every session | None — always current |
-| **npx** | Fetches latest on each run | Run `npx` command again |
-| **Manual (git)** | No auto-update | Run `git pull` manually |
+1. In Claude Code, run `/plugin`
+2. Open **Marketplaces** and pick `customgpt-quadruple-verification`
+3. Turn on auto-update
 
-## Marketplace (Automatic)
+For a team, the [team setup file](guide/team-setup.md) turns it on for everyone with `"autoUpdate": true`.
 
-Marketplace installs are the recommended method because they auto-update every time you start a Claude Code session. When the plugin repository is updated:
-
-1. Push changes to the `master` branch
-2. Next time any user starts Claude Code, the plugin updates automatically
-3. No action required from individual users
-
-This makes it ideal for teams — push a rule update and everyone gets it immediately.
-
-## npx (Per-Run)
-
-Each time you run `npx @customgpt/claude-quadruple-verification`, npm fetches the latest published version. To update:
+## Update by Hand
 
 ```bash
-npx @customgpt/claude-quadruple-verification
+claude plugin marketplace update customgpt-quadruple-verification
+claude plugin update quadruple-verification@customgpt-quadruple-verification
 ```
 
-If you're seeing a cached version, clear the npx cache:
+Or run `npx @customgpt/claude-quadruple-verification` again.
+
+## Coming From the Old Plugin Name
+
+Before 2.3.0 the plugin was called `customgpt-claude-quadruple-verification`. Claude Code moves you to `quadruple-verification` when the marketplace updates, and rewrites your settings to match.
+
+If an admin manages your settings, they need to change the name in `enabledPlugins` themselves.
+
+## Check Your Version
 
 ```bash
-npx --yes @customgpt/claude-quadruple-verification
+claude plugin list
 ```
 
-## Manual Install (Git Pull)
-
-For manual installations via `git clone`, you need to pull updates yourself:
-
-```bash
-cd ~/.claude/plugins/customgpt-claude-quadruple-verification
-git pull origin master
-```
-
-Then re-run the install script to update hook registrations:
-
-<!-- tabs:start -->
-
-#### **Windows**
-
-```powershell
-.\install\install.ps1
-```
-
-#### **macOS / Linux**
-
-```bash
-bash install/install.sh
-```
-
-<!-- tabs:end -->
-
-## Checking Your Version
-
-Check which version you're running by looking at the changelog or package.json:
-
-```bash
-# In the plugin directory
-cat package.json | grep version
-```
-
-Compare against the [latest release](https://github.com/kirollosatef/quadruple-verification/blob/master/CHANGELOG.md).
+Compare it with the [changelog](https://github.com/kirollosatef/quadruple-verification/blob/master/CHANGELOG.md).

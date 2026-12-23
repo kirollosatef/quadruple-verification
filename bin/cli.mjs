@@ -1,46 +1,73 @@
 #!/usr/bin/env node
 
-// CustomGPT Quadruple Verification — CLI
+// Quadruple Verification — CLI
 // Usage: npx @customgpt/claude-quadruple-verification [--help|--version|--verify|--uninstall]
 
-import { existsSync, mkdirSync, cpSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { homedir } from 'node:os';
-import { execSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const PLUGIN_NAME = 'customgpt-claude-quadruple-verification';
 const REPO = 'kirollosatef/quadruple-verification';
+const MARKETPLACE = 'customgpt-quadruple-verification';
+const PLUGIN = `quadruple-verification@${MARKETPLACE}`;
+
+// Installers before 2.3.0 copied files here. Claude Code never loads these folders.
+const LEGACY_DIRS = [
+  'customgpt-claude-quadruple-verification',
+  'customgpt-quadruple-verification'
+].map(name => join(homedir(), '.claude', 'plugins', name));
 
 // ── Helpers ──
 
-function log(msg) { console.log(`  ${msg}`); }
+function log(msg = '') { console.log(msg && `  ${msg}`); }
 function ok(msg)  { console.log(`  \x1b[32m✓\x1b[0m ${msg}`); }
 function warn(msg){ console.log(`  \x1b[33m!\x1b[0m ${msg}`); }
 function err(msg) { console.error(`  \x1b[31m✗\x1b[0m ${msg}`); }
 
-function getPluginsDir() {
-  return join(homedir(), '.claude', 'plugins', PLUGIN_NAME);
+function title(text) {
+  log();
+  log(`\x1b[1mQuadruple Verification\x1b[0m — ${text}`);
+  log();
 }
 
 function getVersion() {
-  try {
-    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-    return pkg.version;
-  } catch {
-    return 'unknown';
+  return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+}
+
+/**
+ * Run a Claude Code command. The arguments are always constants from this file,
+ * so going through the shell is safe. Windows needs it to find claude.cmd.
+ */
+function claude(args) {
+  const result = spawnSync(`claude ${args}`, { shell: true, encoding: 'utf8', windowsHide: true });
+  return { ok: result.status === 0, output: `${result.stdout || ''}${result.stderr || ''}`.trim() };
+}
+
+function requireClaude() {
+  if (claude('--version').ok) return;
+  err('Claude Code was not found. Install it from https://claude.com/claude-code, then run this again.');
+  process.exit(1);
+}
+
+function run(label, args) {
+  const result = claude(args);
+  if (!result.ok) {
+    err(`This command failed: claude ${args}`);
+    if (result.output) console.error(result.output);
+    process.exit(1);
   }
+  ok(label);
 }
 
 // ── Commands ──
 
 function showHelp() {
-  const version = getVersion();
   console.log(`
-  \x1b[1mCustomGPT Quadruple Verification\x1b[0m v${version}
+  \x1b[1mQuadruple Verification\x1b[0m v${getVersion()}
 
   Catch security bugs, placeholder code, and hallucinated claims
   in AI-generated code — before it ships.
@@ -49,160 +76,79 @@ function showHelp() {
     npx @customgpt/claude-quadruple-verification [command]
 
   \x1b[1mCommands:\x1b[0m
-    (no args)     Install the plugin to ~/.claude/plugins/
+    (no args)     Install or update the plugin in Claude Code
     --help, -h    Show this help message
     --version, -v Print version number
-    --verify      Run smoke test to check installation
-    --uninstall   Remove the plugin from ~/.claude/plugins/
-
-  \x1b[1mAlternative install (recommended):\x1b[0m
-    In Claude Code, run:
-    /plugin marketplace add ${REPO}
+    --verify      Run the smoke test
+    --uninstall   Remove the plugin from Claude Code
 
   \x1b[1mDocs:\x1b[0m https://github.com/${REPO}
 `);
 }
 
-function showVersion() {
-  console.log(getVersion());
-}
-
 function runVerify() {
-  const verifyPath = join(ROOT, 'install', 'verify.mjs');
-  if (existsSync(verifyPath)) {
-    try {
-      execSync(`node "${verifyPath}"`, { stdio: 'inherit' });
-    } catch {
-      process.exit(1);
-    }
-  } else {
-    err('verify.mjs not found');
-    process.exit(1);
-  }
-}
-
-function runUninstall() {
-  const dest = getPluginsDir();
-  console.log();
-  console.log('  \x1b[1mCustomGPT Quadruple Verification\x1b[0m — Uninstall');
-  console.log('  ──────────────────────────────────────────────');
-  console.log();
-
-  if (existsSync(dest)) {
-    rmSync(dest, { recursive: true, force: true });
-    ok(`Removed ${dest}`);
-  } else {
-    warn(`Plugin not found at ${dest}`);
-  }
-  console.log();
+  const result = spawnSync(process.execPath, [join(ROOT, 'install', 'verify.mjs')], { stdio: 'inherit' });
+  process.exit(result.status ?? 1);
 }
 
 function runInstall() {
-  console.log();
-  console.log('  \x1b[1mCustomGPT Quadruple Verification\x1b[0m — Installer');
-  console.log('  ──────────────────────────────────────────────');
-  console.log();
+  title('Install');
+  requireClaude();
 
-  // 1. Check Node version
-  const nodeVersion = parseInt(process.versions.node.split('.')[0], 10);
-  if (nodeVersion < 18) {
-    err(`Node.js >= 18 required (found v${process.versions.node})`);
-    process.exit(1);
+  // Claude Code refuses to add the same marketplace from a second address, and
+  // earlier users added it from the repo's old name. That address still works.
+  if (claude('plugin marketplace list').output.includes(MARKETPLACE)) {
+    run('Updated the marketplace', `plugin marketplace update ${MARKETPLACE}`);
+  } else {
+    run('Added the marketplace', `plugin marketplace add ${REPO}`);
   }
-  ok(`Node.js v${process.versions.node}`);
+  run('Installed the plugin', `plugin install ${PLUGIN}`);
+  // Installing again does not upgrade a copy that is already there.
+  run('Checked for a newer version', `plugin update ${PLUGIN}`);
 
-  // 2. Determine install target
-  const dest = getPluginsDir();
-  log(`Installing to: ${dest}`);
-  console.log();
-
-  // 3. Create plugin directory
-  mkdirSync(dest, { recursive: true });
-
-  // 4. Copy plugin files
-  const dirs = ['.claude-plugin', 'scripts', 'hooks', 'config'];
-  const files = ['package.json', 'LICENSE'];
-
-  for (const d of dirs) {
-    const src = join(ROOT, d);
-    if (existsSync(src)) {
-      cpSync(src, join(dest, d), { recursive: true });
-      ok(`Copied ${d}/`);
-    }
+  const unused = LEGACY_DIRS.filter(dir => existsSync(dir));
+  if (unused.length > 0) {
+    log();
+    warn('An older installer left files that Claude Code does not use. You can delete them:');
+    unused.forEach(dir => log(`  ${dir}`));
   }
 
-  for (const f of files) {
-    const src = join(ROOT, f);
-    if (existsSync(src)) {
-      cpSync(src, join(dest, f));
-      ok(`Copied ${f}`);
-    }
+  log();
+  log('Restart Claude Code to start using it.');
+  log();
+}
+
+function runUninstall() {
+  title('Uninstall');
+  requireClaude();
+
+  run('Removed the plugin', `plugin uninstall ${PLUGIN}`);
+  for (const dir of LEGACY_DIRS.filter(d => existsSync(d))) {
+    rmSync(dir, { recursive: true, force: true });
+    ok(`Removed ${dir}`);
   }
-
-  console.log();
-
-  // 5. Run smoke test
-  log('Running verification...');
-  try {
-    const installSrc = join(ROOT, 'install');
-    if (existsSync(installSrc)) {
-      cpSync(installSrc, join(dest, 'install'), { recursive: true });
-    }
-
-    const verifyPath = join(dest, 'install', 'verify.mjs');
-    if (existsSync(verifyPath)) {
-      execSync(`node "${verifyPath}"`, { stdio: 'pipe' });
-      ok('Smoke test passed');
-    } else {
-      warn('Smoke test not found — skipping');
-    }
-  } catch {
-    rmSync(dest, { recursive: true, force: true });
-    err('Smoke test failed — installation rolled back');
-    process.exit(1);
-  }
-
-  console.log();
-
-  // 6. Recommend marketplace for auto-updates
-  console.log('  \x1b[1m\x1b[32mInstalled!\x1b[0m');
-  console.log();
-  console.log('  \x1b[1mFor auto-updates, use the marketplace instead:\x1b[0m');
-  console.log();
-  console.log('    In Claude Code, run:');
-  console.log(`    \x1b[36m/plugin marketplace add ${REPO}\x1b[0m`);
-  console.log(`    \x1b[36m/plugin install ${PLUGIN_NAME}@customgpt-quadruple-verification\x1b[0m`);
-  console.log();
-  console.log('  The marketplace version auto-updates on every session.');
-  console.log();
+  log();
 }
 
 // ── Main ──
 
-const isDirectExecution =
-  Boolean(process.argv[1]) &&
-  pathToFileURL(process.argv[1]).href === import.meta.url;
+const COMMANDS = {
+  '--help': showHelp,
+  '-h': showHelp,
+  '--version': () => console.log(getVersion()),
+  '-v': () => console.log(getVersion()),
+  '--verify': runVerify,
+  '--uninstall': runUninstall
+};
 
-if (isDirectExecution) {
-  const arg = process.argv[2];
+const arg = process.argv[2];
 
-  switch (arg) {
-    case '--help':
-    case '-h':
-      showHelp();
-      break;
-    case '--version':
-    case '-v':
-      showVersion();
-      break;
-    case '--verify':
-      runVerify();
-      break;
-    case '--uninstall':
-      runUninstall();
-      break;
-    default:
-      runInstall();
-      break;
-  }
+if (!arg) {
+  runInstall();
+} else if (Object.hasOwn(COMMANDS, arg)) {
+  COMMANDS[arg]();
+} else {
+  err(`Unknown command: ${arg}`);
+  showHelp();
+  process.exit(2);
 }

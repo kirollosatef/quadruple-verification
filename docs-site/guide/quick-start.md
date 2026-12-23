@@ -13,7 +13,7 @@ Choose your preferred installation method:
 
 #### **Marketplace (Recommended)**
 
-The marketplace method gives you auto-updates and is the simplest setup.
+The simplest setup.
 
 **Step 1:** Open Claude Code in any project.
 
@@ -24,23 +24,22 @@ The marketplace method gives you auto-updates and is the simplest setup.
 
 **Step 3:** Install the plugin:
 ```
-/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
+/plugin install quadruple-verification@customgpt-quadruple-verification
 ```
 
-That's it. The plugin is now active and will auto-update every session.
+That's it. See [Updates](guide/auto-updates.md) to get new versions automatically.
 
 #### **npx**
 
-Run from any terminal. This fetches the latest version each time:
+Run from any terminal. You need Claude Code installed:
 
 ```bash
 npx @customgpt/claude-quadruple-verification
 ```
 
 The npx installer will:
-1. Detect your OS (Windows, macOS, Linux, or WSL)
-2. Copy hook scripts to the correct Claude Code plugin directory
-3. Register the hooks automatically
+1. Add the marketplace to Claude Code
+2. Install the plugin from it
 
 #### **Manual Install (Windows)**
 

@@ -1569,7 +1569,7 @@ footer a:hover { text-decoration: underline; }
                 <div class="step-label">Install the plugin</div>
                 <div class="code-block-wrapper">
                   <div class="code-block">
-                    <code>/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification</code>
+                    <code>/plugin install quadruple-verification@customgpt-quadruple-verification</code>
                   </div>
                   <button class="copy-btn" onclick="copyCode(this)" title="Copy to clipboard">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M5 11H3.5A1.5 1.5 0 012 9.5v-7A1.5 1.5 0 013.5 1h7A1.5 1.5 0 0112 2.5V5"/></svg>
@@ -1595,7 +1595,7 @@ footer a:hover { text-decoration: underline; }
           </div>
           <div class="install-badge">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l2 4 4.5.5-3.25 3.5 1 4.5L8 11l-4.25 2.5 1-4.5L1.5 5.5 6 5l2-4z"/></svg>
-            Auto-updates every session
+            Turn on auto-update in /plugin → Marketplaces
           </div>
         </div>
         <div class="tab-panel" id="tab-npx">
@@ -1612,13 +1612,13 @@ footer a:hover { text-decoration: underline; }
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M5 11H3.5A1.5 1.5 0 012 9.5v-7A1.5 1.5 0 013.5 1h7A1.5 1.5 0 0112 2.5V5"/></svg>
                   </button>
                 </div>
-                <div class="step-hint">Copies plugin to ~/.claude/plugins/ and runs smoke test</div>
+                <div class="step-hint">Adds the marketplace to Claude Code and installs the plugin</div>
               </div>
             </div>
           </div>
           <div class="install-note">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3M8 10.5v.5"/></svg>
-            For auto-updates, use the Marketplace method instead
+            Needs Claude Code installed
           </div>
         </div>
         <div class="tab-panel" id="tab-manual">
@@ -1745,7 +1745,7 @@ footer a:hover { text-decoration: underline; }
           <span class="chevron">&#x25BC;</span>
         </div>
         <div class="faq-a">
-          <div class="faq-a-inner">Marketplace installs auto-update every session &mdash; push to the repo and everyone gets it. npx gets the latest on each run. Manual installs require <code>git pull</code>.</div>
+          <div class="faq-a-inner">Turn on auto-update for the marketplace in <code>/plugin</code> &rarr; Marketplaces, or run <code>claude plugin update quadruple-verification@customgpt-quadruple-verification</code> when you want the latest.</div>
         </div>
       </div>
       <div class="faq-item">
@@ -1754,7 +1754,7 @@ footer a:hover { text-decoration: underline; }
           <span class="chevron">&#x25BC;</span>
         </div>
         <div class="faq-a">
-          <div class="faq-a-inner">Commit a <code>.claude/settings.json</code> file to your repo with <code>{"plugins": ["kirollosatef/quadruple-verification"]}</code>. When team members open the project, they'll be prompted to install automatically.</div>
+          <div class="faq-a-inner">Commit the <a href="https://github.com/kirollosatef/quadruple-verification/blob/master/docs/team-setup/settings.json" target="_blank" rel="noopener">team settings template</a> to your repo as <code>.claude/settings.json</code>. The plugin turns on once a teammate opens the project in Claude Code and trusts the folder.</div>
         </div>
       </div>
     </div>

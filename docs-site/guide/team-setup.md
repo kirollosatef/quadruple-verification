@@ -4,7 +4,7 @@ Roll out Quadruple Verification to your entire team with a single config file.
 
 ## How It Works
 
-When you commit a `.claude/settings.json` file to your repository with the plugin reference, every team member who opens the project in Claude Code will be prompted to install the plugin automatically.
+When you commit a `.claude/settings.json` file to your repository with the plugin reference, the plugin turns on for every team member who opens the project in Claude Code and trusts the folder.
 
 ## Setup
 
@@ -12,9 +12,18 @@ When you commit a `.claude/settings.json` file to your repository with the plugi
 
 ```json
 {
-  "plugins": [
-    "kirollosatef/quadruple-verification"
-  ]
+  "extraKnownMarketplaces": {
+    "customgpt-quadruple-verification": {
+      "source": {
+        "source": "github",
+        "repo": "kirollosatef/quadruple-verification"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "quadruple-verification@customgpt-quadruple-verification": true
+  }
 }
 ```
 
@@ -26,7 +35,7 @@ git commit -m "Add quadruple verification plugin for team"
 git push
 ```
 
-**Step 3:** When any team member opens the project in Claude Code, they'll see a prompt to install the plugin. One click and they're protected.
+**Step 3:** When any team member opens the project in Claude Code, they are asked to trust the folder. After that the plugin is on.
 
 ## Project-Level Configuration
 
@@ -57,7 +66,7 @@ Once installed, the plugin runs silently in the background. Team members will on
 1. **Enable for all repos** — Add `.claude/settings.json` to every repository
 2. **Customize per project** — Use `.claude/quadruple-verify-config.json` for project-specific rules
 3. **Review audit logs** — Periodically check what violations are being caught
-4. **Update rules** — The marketplace install auto-updates, so new rules roll out automatically
+4. **Update rules** — The settings above turn on auto-update, so new rules roll out automatically
 
 ## Template
 

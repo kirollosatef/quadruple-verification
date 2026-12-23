@@ -1,13 +1,17 @@
 {
   "name": "customgpt-quadruple-verification",
+  "description": "Checks AI-written code, commands and research claims before they land.",
   "owner": {
     "name": "CustomGPT.ai"
   },
   "plugins": [
     {
-      "name": "customgpt-claude-quadruple-verification",
+      "name": "quadruple-verification",
       "source": "./",
       "description": "Automatic code quality, security, and output verification on every Claude Code operation. Blocks placeholder code, security vulnerabilities, and ensures output quality."
     }
-  ]
+  ],
+  "renames": {
+    "customgpt-claude-quadruple-verification": "quadruple-verification"
+  }
 }

@@ -21,7 +21,7 @@ Download from [nodejs.org](https://nodejs.org).
 **Fix:**
 1. Make sure you're running the command inside Claude Code (not a regular terminal)
 2. Add the marketplace first: `/plugin marketplace add kirollosatef/quadruple-verification`
-3. Then install: `/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification`
+3. Then install: `/plugin install quadruple-verification@customgpt-quadruple-verification`
 4. Check that Claude Code is up to date
 
 ### npx install fails
@@ -39,7 +39,7 @@ Download from [nodejs.org](https://nodejs.org).
 - **Claude Code on Windows** → Run `install.ps1` in PowerShell
 - **Claude Code inside WSL** → Run `install.sh` in your WSL terminal
 
-The install script detects WSL and warns you.
+Run the installer in the same place you run Claude Code.
 
 ### Permission denied on install.sh
 **Symptom:** `bash: install.sh: Permission denied`
@@ -58,19 +58,12 @@ bash install/install.sh
 **Symptom:** Claude Code doesn't seem to check anything
 
 **Debug steps:**
-1. Check plugin is installed via marketplace:
-   ```
-   /plugins
-   ```
-2. Or verify the manual install directory exists:
+1. Check that the plugin is installed and enabled:
    ```bash
-   ls ~/.claude/plugins/customgpt-claude-quadruple-verification/
+   claude plugin list
    ```
-3. Check hook configuration exists:
-   ```bash
-   cat ~/.claude/plugins/customgpt-claude-quadruple-verification/hooks/hooks.json
-   ```
-4. Run Claude with debug logging:
+   Installers before 2.3.0 copied files into `~/.claude/plugins/`, which Claude Code does not load. If the plugin is missing from the list, install it again.
+2. Run Claude with debug logging:
    ```bash
    claude --debug hooks
    ```
@@ -158,10 +151,7 @@ node install/verify.mjs
 ### Not getting latest version
 **Symptom:** New rules or features aren't appearing
 
-Depends on your install method:
-- **Marketplace:** Auto-updates every session. Restart Claude Code to pick up changes.
-- **npx:** Run `npx @customgpt/claude-quadruple-verification` again to get the latest.
-- **Manual (git clone):** Run `git pull` in the plugin directory, then re-run the install script.
+Run `claude plugin update quadruple-verification@customgpt-quadruple-verification`, then restart Claude Code. To get updates automatically, turn on auto-update in `/plugin` → **Marketplaces**.
 
 ---
 

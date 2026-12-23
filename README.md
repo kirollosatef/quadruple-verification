@@ -40,18 +40,18 @@ Four verification cycles run automatically on every Claude Code operation:
 
 ### Option 1: Marketplace (Recommended)
 
-Two commands inside Claude Code — includes auto-updates:
+Two commands inside Claude Code:
 
 ```
 /plugin marketplace add kirollosatef/quadruple-verification
-/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
+/plugin install quadruple-verification@customgpt-quadruple-verification
 ```
 
-That's it. The plugin auto-updates every session.
+That's it. To get new versions automatically, turn on auto-update for the marketplace in `/plugin` → **Marketplaces**.
 
 ### Option 2: npx
 
-Run from any terminal:
+Run from any terminal. It runs the two commands above for you:
 
 ```bash
 npx @customgpt/claude-quadruple-verification
@@ -86,24 +86,32 @@ node install/verify.mjs
 
 ## Team Setup
 
-To auto-prompt all team members to install the plugin, commit this file to each repo:
+To turn the plugin on for everyone who works on a repo, commit this file to it:
 
 **`.claude/settings.json`**
 ```json
 {
-  "plugins": [
-    "kirollosatef/quadruple-verification"
-  ]
+  "extraKnownMarketplaces": {
+    "customgpt-quadruple-verification": {
+      "source": {
+        "source": "github",
+        "repo": "kirollosatef/quadruple-verification"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "quadruple-verification@customgpt-quadruple-verification": true
+  }
 }
 ```
 
-When anyone opens the project in Claude Code, they'll be prompted to install the plugin. See [`docs/team-setup/settings.json`](docs/team-setup/settings.json) for the template.
+It applies once a teammate opens the project in Claude Code and trusts the folder. See [`docs/team-setup/settings.json`](docs/team-setup/settings.json) for the template.
 
 ## Auto-Updates
 
-- **Marketplace installs** auto-update every session — push to the repo and everyone gets it.
-- **npx installs** get the latest version each time `npx` runs.
-- **Manual installs** require `git pull` to update.
+- **Automatic:** turn on auto-update for the marketplace in `/plugin` → **Marketplaces**. Claude Code leaves it off by default for marketplaces like this one. The team setup file above turns it on.
+- **Manual:** run `claude plugin update quadruple-verification@customgpt-quadruple-verification`, or run the `npx` command again.
 
 ## How It Works
 

@@ -1,5 +1,14 @@
 {
-  "plugins": [
-    "kirollosatef/quadruple-verification"
-  ]
+  "extraKnownMarketplaces": {
+    "customgpt-quadruple-verification": {
+      "source": {
+        "source": "github",
+        "repo": "kirollosatef/quadruple-verification"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "quadruple-verification@customgpt-quadruple-verification": true
+  }
 }

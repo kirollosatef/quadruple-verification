@@ -21,12 +21,12 @@ Hooks are defined in `hooks/hooks.json` using an event-keyed structure:
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool-gate.mjs\"",
-            "timeout": 10000
+            "timeout": 10
           }
         ]
       }
@@ -38,7 +38,7 @@ Hooks are defined in `hooks/hooks.json` using an event-keyed structure:
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-audit.mjs\"",
-            "timeout": 5000
+            "timeout": 5
           }
         ]
       }
@@ -88,13 +88,13 @@ This variable is resolved by Claude Code to the plugin's actual installation dir
 
 ### Timeouts
 
-Each hook has a `timeout` field (in milliseconds). If the script doesn't complete within the timeout:
+Each hook has a `timeout` field (in seconds). If the script doesn't complete within the timeout:
 - The operation proceeds (fail-open)
 - A warning is logged to stderr
 
 Default timeouts:
-- **PreToolUse hooks:** 10,000ms (10 seconds)
-- **PostToolUse hooks:** 5,000ms (5 seconds)
+- **PreToolUse hooks:** 10 seconds
+- **PostToolUse hooks:** 5 seconds
 
 ## How the Plugin Uses Hooks
 

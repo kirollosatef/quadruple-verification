@@ -14,6 +14,8 @@ Audit logs are stored in:
 .claude/quadruple-verify-audit/
 ```
 
+Codex and Copilot logs go to `~/.quadruple-verification/audit/`. Set `audit.logDir` to use another folder.
+
 Each session creates a separate JSONL file named with the session ID.
 
 ## Log Format

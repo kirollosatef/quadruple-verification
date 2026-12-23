@@ -1,31 +1,50 @@
 #!/usr/bin/env node
 
 /**
- * Stop Gate — Cycle 4 research file scan at session end.
+ * Stop Gate — Runs when the agent is about to finish.
  *
- * This Stop (command) hook:
- *   1. Finds research .md files in docs/research/, research/, and docs/ directories
- *   2. Reads each file and runs Cycle 4 verification
- *   3. Blocks session end if any violations are found
- *   4. Respects config.cycle4.enabled toggle
- *   5. Fails open on any crash (session proceeds)
+ *   1. Cycle 4: checks the project's research files and keeps the agent working
+ *      while any of them has problems
+ *   2. Cycle 3: asks the agent to review its work once if it changed files.
+ *      Claude Code gets this review from the prompt hook in hooks.json instead.
+ *   3. Fails open on any crash (the agent may finish)
+ *
+ * Usage: node stop-gate.mjs [--agent claude|codex|copilot]
  *
  * Zero dependencies — Node.js built-ins only.
  */
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { deny, isResearchFile, failOpen, findProjectRoot } from './lib/utils.mjs';
+import { continueWork, failOpen, findProjectRoot, getAgent, isResearchFile, readHookInput } from './lib/utils.mjs';
+import { takeReviewRequest } from './lib/audit-logger.mjs';
+import { getReviewPrompt } from './lib/review-prompt.mjs';
 import { runCycle4 } from './lib/research-verifier.mjs';
 import { loadConfig } from './lib/config-loader.mjs';
 
 await failOpen(async () => {
+  const input = await readHookInput();
   const config = loadConfig();
+  const requests = [checkResearchFiles(config)];
 
-  // Check if Cycle 4 is enabled
-  if (config.cycle4?.enabled === false) {
-    process.exit(0);
+  if (getAgent() !== 'claude') {
+    const needsReview = takeReviewRequest(config);
+    // Not every agent limits how often a hook can keep it going, so ask once per
+    // turn.
+    if (input?.stop_hook_active) return;
+    if (needsReview) requests.push(getReviewPrompt(config));
   }
+
+  const message = requests.filter(Boolean).join('\n\n');
+  if (message) continueWork(message);
+});
+
+/**
+ * Run Cycle 4 on the project's research files.
+ * @returns {string} What to fix, or '' when there is nothing
+ */
+function checkResearchFiles(config) {
+  if (config.cycle4?.enabled === false) return '';
 
   const projectRoot = findProjectRoot(process.cwd());
 
@@ -57,15 +76,15 @@ await failOpen(async () => {
     }
   }
 
-  if (violations.length > 0) {
-    const summary = violations.map(({ filePath, violations: vs }) => {
-      const msgs = vs.map(v => `  [Cycle ${v.cycle} - ${v.ruleId}] ${v.message}`).join('\n');
-      return `File: ${filePath}\n${msgs}`;
-    }).join('\n\n');
+  if (violations.length === 0) return '';
 
-    deny(`Quadruple Verification BLOCKED session completion:\n\n${summary}\n\nFix these research file issues before completing.`);
-  }
-});
+  const summary = violations.map(({ filePath, violations: vs }) => {
+    const msgs = vs.map(v => `  [Cycle ${v.cycle} - ${v.ruleId}] ${v.message}`).join('\n');
+    return `File: ${filePath}\n${msgs}`;
+  }).join('\n\n');
+
+  return `Quadruple Verification BLOCKED session completion:\n\n${summary}\n\nFix these research file issues before completing.`;
+}
 
 /**
  * Recursively find .md files in a directory, up to maxDepth levels.

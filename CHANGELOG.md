@@ -2,6 +2,18 @@
 
 All notable changes to the CustomGPT Quadruple Verification plugin.
 
+## [2.5.0] - 2026-12-23
+
+### Added
+- **Codex and Copilot CLI support.** The same rules, research checks, review and audit log now run there. Install with `npx @customgpt/claude-quadruple-verification --agent codex` or `--agent copilot`. See [Other Agents](https://kirollosatef.github.io/quadruple-verification/docs/#/guide/other-agents).
+- Claude Code: notebook edits and PowerShell commands are now checked. Both went through unchecked before.
+- User config for any agent in `~/.quadruple-verification/config.json`
+
+### Fixed
+- Hook time limits were written in milliseconds, but Claude Code reads seconds, so a stuck hook could hang for hours. They are now 5 to 15 seconds.
+- The audit log keeps one file per session. It used to start a new file for almost every tool call.
+- `audit.enabled` and `audit.logDir` were in the default config but did nothing. They work now.
+
 ## [2.4.0] - 2026-12-23
 
 ### Added

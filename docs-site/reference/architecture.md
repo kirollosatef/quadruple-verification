@@ -17,22 +17,31 @@ CustomGPT Quadruple Verification v2.0.0 is a Claude Code plugin that intercepts 
 ```
 .claude-plugin/
 ├── plugin.json                # Plugin manifest
-└── marketplace.json           # Marketplace catalog
+└── marketplace.json           # Marketplace catalog, used by every agent
+.codex-plugin/plugin.json      # Codex manifest
+.github/plugin/plugin.json     # Copilot CLI manifest
 bin/
-└── cli.mjs                    # npx entry point (installer)
+└── cli.mjs                    # npx entry point (installer and verify command)
 scripts/
 ├── pre-tool-gate.mjs          # Main dispatcher for PreToolUse (Cycles 1-2 + Cycle 4 routing)
 ├── post-tool-audit.mjs        # Audit logger for PostToolUse
-├── stop-gate.mjs              # Stop gate — scans research files at session end (Cycle 4)
+├── stop-gate.mjs              # Stop gate — research files (Cycle 4), review request outside Claude Code (Cycle 3)
+├── verify.mjs                 # verify command for git hooks and CI
 └── lib/
+    ├── operations.mjs         # Reads any agent's tool call into file changes, commands and URLs
+    ├── verifier.mjs           # Decides which cycles check an operation
     ├── rules-engine.mjs       # All Cycle 1 + 2 rule definitions
     ├── research-verifier.mjs  # Cycle 4 research claim verification engine
     ├── audit-logger.mjs       # JSONL structured logging
+    ├── review-prompt.mjs      # Cycle 3 review text for agents other than Claude Code
+    ├── git-diff.mjs           # Added lines of a git change
     ├── config-loader.mjs      # Multi-source config merge
     ├── llm-advisor.mjs        # Optional LLM advisory (Tier 3, Claude Haiku)
     └── utils.mjs              # Stdin reader, helpers, isResearchFile()
 hooks/
-└── hooks.json                 # Hook configuration (event-keyed)
+├── hooks.json                 # Claude Code hooks
+├── codex.json                 # Codex hooks
+└── copilot.json               # Copilot CLI hooks
 config/
 └── default-rules.json         # Default rule settings
 install/
@@ -58,7 +67,7 @@ Claude Code provides three hook events:
 ```
 stdin (JSON) → pre-tool-gate.mjs
                     ↓
-              extractContent()     # Determine what to verify based on tool type
+              readOperations()     # File changes, commands and URLs in this tool call
                     ↓
               isResearchFile?
               ├── YES → runCycle4()   # Research claim verification
@@ -66,8 +75,8 @@ stdin (JSON) → pre-tool-gate.mjs
                         runCycle2()   # Security patterns
                     ↓
               violations?
-              ├── YES → deny() + logPreTool('block')
-              └── NO  → approve() + logPreTool('approve')
+              ├── YES → denyTool() + logPreTool('block')
+              └── NO  → no output + logPreTool('approve')
 ```
 
 ### Stop (Cycles 3 and 4) — Tier 2: LLM-Powered Smart Review
@@ -91,8 +100,8 @@ Stop hook (session end):
                <!-- WEBSEARCH_VERIFIED -->, <!-- CLAIMS_VERIFIED -->)
                     ↓
               violations?
-              ├── YES → deny() with per-file summary
-              └── NO  → approve()
+              ├── YES → continueWork() with per-file summary
+              └── NO  → no output
 ```
 
 ### PostToolUse (Audit + Optional LLM Advisory)

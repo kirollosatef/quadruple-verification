@@ -1,0 +1,20 @@
+{
+  "name": "quadruple-verification",
+  "version": "2.5.0",
+  "description": "Checks AI-written code, commands and research claims before they land. Built by CustomGPT.ai.",
+  "author": {
+    "name": "CustomGPT.ai",
+    "url": "https://customgpt.ai"
+  },
+  "homepage": "https://kirollosatef.github.io/quadruple-verification/",
+  "repository": "https://github.com/kirollosatef/quadruple-verification",
+  "license": "MIT",
+  "keywords": [
+    "verification",
+    "security",
+    "code-quality",
+    "audit",
+    "enterprise"
+  ],
+  "hooks": "./hooks/codex.json"
+}

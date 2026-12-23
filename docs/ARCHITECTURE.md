@@ -18,7 +18,7 @@ The plugin supports three install methods:
 
 | Method | Command | Auto-Updates |
 |--------|---------|--------------|
-| **Marketplace** (recommended) | `/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification` | Yes |
+| **Marketplace** (recommended) | `/plugin marketplace add kirollosatef/quadruple-verification` | Yes |
 | **npx** | `npx @customgpt/claude-quadruple-verification` | Per-run |
 | **Manual** | `git clone` + install script | No (`git pull`) |
 

@@ -19,12 +19,12 @@ The marketplace method gives you auto-updates and is the simplest setup.
 
 **Step 2:** Add the marketplace source:
 ```
-/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification
+/plugin marketplace add kirollosatef/quadruple-verification
 ```
 
 **Step 3:** Install the plugin:
 ```
-/plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification
+/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
 ```
 
 That's it. The plugin is now active and will auto-update every session.
@@ -45,16 +45,16 @@ The npx installer will:
 #### **Manual Install (Windows)**
 
 ```powershell
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 .\install\install.ps1
 ```
 
 #### **Manual Install (macOS / Linux)**
 
 ```bash
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 bash install/install.sh
 ```
 

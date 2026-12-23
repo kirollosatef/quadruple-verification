@@ -5,8 +5,8 @@ Thanks for your interest in contributing! This plugin helps teams run Claude Cod
 ## Quick Start
 
 ```bash
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 npm test
 ```
 
@@ -15,12 +15,12 @@ Zero dependencies. Node.js 18+ is all you need.
 ## How to Contribute
 
 ### Report a Bug
-- Use the [Bug Report](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/issues/new?template=bug_report.md) template
+- Use the [Bug Report](https://github.com/kirollosatef/quadruple-verification/issues/new?template=bug_report.md) template
 - Include your OS, Node.js version, and Claude Code version
 - Include the audit log entry if relevant (`.claude/quadruple-verify-audit/`)
 
 ### Suggest a New Rule
-- Use the [Feature Request](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/issues/new?template=feature_request.md) template
+- Use the [Feature Request](https://github.com/kirollosatef/quadruple-verification/issues/new?template=feature_request.md) template
 - Describe: what pattern should be blocked, why it's dangerous, and an example
 
 ### Submit a Pull Request
@@ -75,7 +75,7 @@ npm run verify        # Smoke test
 
 ## Good First Issues
 
-Look for issues labeled [`good first issue`](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/labels/good%20first%20issue). These are designed to help you get familiar with the codebase:
+Look for issues labeled [`good first issue`](https://github.com/kirollosatef/quadruple-verification/labels/good%20first%20issue). These are designed to help you get familiar with the codebase:
 
 - Adding new regex patterns to block
 - Improving error messages

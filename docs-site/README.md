@@ -25,8 +25,8 @@ Four verification cycles run automatically on every Claude Code operation:
 Two commands inside Claude Code — includes auto-updates:
 
 ```
-/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification
-/plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification
+/plugin marketplace add kirollosatef/quadruple-verification
+/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
 ```
 
 That's it. The plugin auto-updates every session.
@@ -43,15 +43,15 @@ npx @customgpt/claude-quadruple-verification
 
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 .\install\install.ps1
 ```
 
 **macOS / Linux:**
 ```bash
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 bash install/install.sh
 ```
 

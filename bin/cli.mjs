@@ -13,7 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 const PLUGIN_NAME = 'customgpt-claude-quadruple-verification';
-const REPO = 'kirollosatef/customgpt-claude-quadruple-verification';
+const REPO = 'kirollosatef/quadruple-verification';
 
 // ── Helpers ──
 
@@ -171,7 +171,7 @@ function runInstall() {
   console.log();
   console.log('    In Claude Code, run:');
   console.log(`    \x1b[36m/plugin marketplace add ${REPO}\x1b[0m`);
-  console.log(`    \x1b[36m/plugin install ${PLUGIN_NAME}@kirollosatef-customgpt-claude-quadruple-verification\x1b[0m`);
+  console.log(`    \x1b[36m/plugin install ${PLUGIN_NAME}@customgpt-quadruple-verification\x1b[0m`);
   console.log();
   console.log('  The marketplace version auto-updates on every session.');
   console.log();

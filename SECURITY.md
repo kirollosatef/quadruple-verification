@@ -12,7 +12,7 @@
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do NOT open a public GitHub issue**
-2. Use [GitHub's private vulnerability reporting](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/security/advisories/new)
+2. Use [GitHub's private vulnerability reporting](https://github.com/kirollosatef/quadruple-verification/security/advisories/new)
 3. Or email: security@customgpt.ai
 
 ### What to include

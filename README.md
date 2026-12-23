@@ -1,11 +1,11 @@
 # CustomGPT Quadruple Verification for Claude Code
 
-[![CI](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/actions/workflows/ci.yml)
+[![CI](https://github.com/kirollosatef/quadruple-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/kirollosatef/quadruple-verification/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/@customgpt/claude-quadruple-verification)](https://www.npmjs.com/package/@customgpt/claude-quadruple-verification)
 [![npm downloads](https://img.shields.io/npm/dm/@customgpt/claude-quadruple-verification)](https://www.npmjs.com/package/@customgpt/claude-quadruple-verification)
-[![GitHub stars](https://img.shields.io/github/stars/kirollosatef/customgpt-claude-quadruple-verification)](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/kirollosatef/quadruple-verification)](https://github.com/kirollosatef/quadruple-verification/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/kirollosatef/customgpt-claude-quadruple-verification)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/kirollosatef/quadruple-verification)
 [![npm provenance](https://img.shields.io/badge/provenance-verified-brightgreen?logo=npm)](https://www.npmjs.com/package/@customgpt/claude-quadruple-verification)
 
 Catch security bugs, placeholder code, and hallucinated claims in AI-generated code — before it ships.
@@ -43,8 +43,8 @@ Four verification cycles run automatically on every Claude Code operation:
 Two commands inside Claude Code — includes auto-updates:
 
 ```
-/plugin marketplace add kirollosatef/customgpt-claude-quadruple-verification
-/plugin install customgpt-claude-quadruple-verification@kirollosatef-customgpt-claude-quadruple-verification
+/plugin marketplace add kirollosatef/quadruple-verification
+/plugin install customgpt-claude-quadruple-verification@customgpt-quadruple-verification
 ```
 
 That's it. The plugin auto-updates every session.
@@ -61,15 +61,15 @@ npx @customgpt/claude-quadruple-verification
 
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 .\install\install.ps1
 ```
 
 **macOS / Linux:**
 ```bash
-git clone https://github.com/kirollosatef/customgpt-claude-quadruple-verification.git
-cd customgpt-claude-quadruple-verification
+git clone https://github.com/kirollosatef/quadruple-verification.git
+cd quadruple-verification
 bash install/install.sh
 ```
 
@@ -92,7 +92,7 @@ To auto-prompt all team members to install the plugin, commit this file to each 
 ```json
 {
   "plugins": [
-    "kirollosatef/customgpt-claude-quadruple-verification"
+    "kirollosatef/quadruple-verification"
   ]
 }
 ```
@@ -256,19 +256,19 @@ See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues and sol
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-Look for issues labeled [`good first issue`](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/labels/good%20first%20issue) to get started.
+Look for issues labeled [`good first issue`](https://github.com/kirollosatef/quadruple-verification/labels/good%20first%20issue) to get started.
 
 ## Used By
 
 - [CustomGPT.ai](https://customgpt.ai) — Production AI agent platform, internal Claude Code workflows
 
-*Using this plugin? [Open a PR](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/pulls) to add your team here.*
+*Using this plugin? [Open a PR](https://github.com/kirollosatef/quadruple-verification/pulls) to add your team here.*
 
 ## Support
 
-If this plugin helps your team ship safer AI-generated code, please [star this repository](https://github.com/kirollosatef/customgpt-claude-quadruple-verification) — it helps others find it.
+If this plugin helps your team ship safer AI-generated code, please [star this repository](https://github.com/kirollosatef/quadruple-verification) — it helps others find it.
 
-Found a bug or want a new rule? [Open an issue](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/issues).
+Found a bug or want a new rule? [Open an issue](https://github.com/kirollosatef/quadruple-verification/issues).
 
 ## License
 

@@ -13,7 +13,7 @@ When you commit a `.claude/settings.json` file to your repository with the plugi
 ```json
 {
   "plugins": [
-    "kirollosatef/customgpt-claude-quadruple-verification"
+    "kirollosatef/quadruple-verification"
   ]
 }
 ```
@@ -61,4 +61,4 @@ Once installed, the plugin runs silently in the background. Team members will on
 
 ## Template
 
-A ready-to-use template is available at [`docs/team-setup/settings.json`](https://github.com/kirollosatef/customgpt-claude-quadruple-verification/blob/master/docs/team-setup/settings.json) in the repository.
+A ready-to-use template is available at [`docs/team-setup/settings.json`](https://github.com/kirollosatef/quadruple-verification/blob/master/docs/team-setup/settings.json) in the repository.

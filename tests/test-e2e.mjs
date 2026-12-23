@@ -3,6 +3,9 @@
 /**
  * Comprehensive E2E Tests — Spawns child processes piping JSON to hook scripts.
  * Tests the full hook pipeline (stdin → gate → stdout) as Claude Code would invoke them.
+ *
+ * A gate that finds nothing wrong must print nothing (null here). Claude Code reads
+ * "approve" as permission to skip the user's own permission prompt.
  */
 
 import { describe, it } from 'node:test';
@@ -26,7 +29,7 @@ function runGate(input, script = GATE) {
       timeout: 10000,
       windowsHide: true
     });
-    return JSON.parse(result.trim());
+    return result.trim() ? JSON.parse(result.trim()) : null;
   } catch (err) {
     // Process might exit 0 with output on stdout
     if (err.stdout) {
@@ -46,7 +49,7 @@ function runStopGate(cwd) {
       cwd: cwd || process.cwd(),
       windowsHide: true
     });
-    return JSON.parse(result.trim());
+    return result.trim() ? JSON.parse(result.trim()) : null;
   } catch (err) {
     if (err.stdout) {
       try { return JSON.parse(err.stdout.trim()); }
@@ -115,7 +118,7 @@ describe('E2E: Pre-Tool Gate — Cycles 1-2', () => {
       tool_name: 'Write',
       tool_input: { file_path: 'src/utils.ts', content: 'export function add(a: number, b: number): number {\n  return a + b;\n}' }
     });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('approves normal Bash command', () => {
@@ -123,7 +126,7 @@ describe('E2E: Pre-Tool Gate — Cycles 1-2', () => {
       tool_name: 'Bash',
       tool_input: { command: 'npm install express' }
     });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 });
 
@@ -184,7 +187,7 @@ describe('E2E: Pre-Tool Gate — Cycle 4 Research', () => {
         content: '<!-- PERPLEXITY_VERIFIED -->\n\n# Report\n\nRevenue grew by 45% in Q4 2024 according to [Gartner](https://gartner.com/report).'
       }
     });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('approves research file with no claims', () => {
@@ -195,7 +198,7 @@ describe('E2E: Pre-Tool Gate — Cycle 4 Research', () => {
         content: '# Overview\n\nThis document describes the methodology used in our research.'
       }
     });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('blocks Edit to research file with vague language', () => {
@@ -213,7 +216,7 @@ describe('E2E: Pre-Tool Gate — Cycle 4 Research', () => {
     });
     // README.md is not a research file — Cycle 4 doesn't apply
     // Cycles 1-2 run instead, and they don't check for vague language
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('applies Cycle 4 to filename containing "research"', () => {
@@ -229,21 +232,24 @@ describe('E2E: Pre-Tool Gate — Cycle 4 Research', () => {
 
 describe('E2E: Pre-Tool Gate — Edge Cases', () => {
   it('handles empty stdin gracefully', () => {
-    try {
-      const result = execFileSync('node', [GATE], {
-        input: '',
-        encoding: 'utf-8',
-        timeout: 10000,
-        windowsHide: true
-      });
-      const parsed = JSON.parse(result.trim());
-      assert.equal(parsed.decision, 'approve');
-    } catch (err) {
-      if (err.stdout) {
-        const parsed = JSON.parse(err.stdout.trim());
-        assert.equal(parsed.decision, 'approve');
-      }
-    }
+    const result = execFileSync('node', [GATE], {
+      input: '',
+      encoding: 'utf-8',
+      timeout: 10000,
+      windowsHide: true
+    });
+    assert.equal(result, '');
+  });
+
+  it('gives no decision when the hook crashes on malformed input', () => {
+    const result = execFileSync('node', [GATE], {
+      input: '{not json',
+      encoding: 'utf-8',
+      timeout: 10000,
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'ignore']
+    });
+    assert.equal(result, '');
   });
 
   it('handles unknown tool names gracefully', () => {
@@ -251,12 +257,12 @@ describe('E2E: Pre-Tool Gate — Edge Cases', () => {
       tool_name: 'CustomTool',
       tool_input: { something: 'arbitrary data' }
     });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('handles missing tool_input gracefully', () => {
     const result = runGate({ tool_name: 'Write' });
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
   });
 
   it('blocks Python file with FIXME + eval in same file', () => {
@@ -307,7 +313,7 @@ describe('E2E: Stop Gate', () => {
     mkdirSync(tmpDir, { recursive: true });
     writeFileSync(resolve(tmpDir, 'package.json'), '{}');
     const result = runStopGate(tmpDir);
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
@@ -332,7 +338,7 @@ describe('E2E: Stop Gate', () => {
       '<!-- PERPLEXITY_VERIFIED -->\n\nRevenue grew by 45% according to [Gartner](https://gartner.com/report).'
     );
     const result = runStopGate(tmpDir);
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
@@ -360,7 +366,7 @@ describe('E2E: Stop Gate', () => {
       '# Methodology\n\nWe used qualitative analysis with semi-structured interviews.'
     );
     const result = runStopGate(tmpDir);
-    assert.equal(result.decision, 'approve');
+    assert.equal(result, null);
     rmSync(tmpDir, { recursive: true, force: true });
   });
 });
@@ -374,7 +380,7 @@ describe('E2E: Post-Tool Audit', () => {
       tool_input: { file_path: 'docs/research/report.md', content: 'Test content' }
     }, AUDIT);
     // Audit always returns log-only — it doesn't block
-    assert.ok(result.decision === undefined || result.decision === 'log-only' || typeof result === 'object');
+    assert.equal(result, null);
   });
 
   it('logs non-research file with Cycles 1-3 metadata', () => {
@@ -382,7 +388,7 @@ describe('E2E: Post-Tool Audit', () => {
       tool_name: 'Write',
       tool_input: { file_path: 'src/main.js', content: 'console.log("hello")' }
     }, AUDIT);
-    assert.ok(typeof result === 'object');
+    assert.equal(result, null);
   });
 });
 

@@ -15,7 +15,7 @@
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { deny, approve, isResearchFile, failOpen, findProjectRoot } from './lib/utils.mjs';
+import { deny, isResearchFile, failOpen, findProjectRoot } from './lib/utils.mjs';
 import { runCycle4 } from './lib/research-verifier.mjs';
 import { loadConfig } from './lib/config-loader.mjs';
 
@@ -24,7 +24,6 @@ await failOpen(async () => {
 
   // Check if Cycle 4 is enabled
   if (config.cycle4?.enabled === false) {
-    approve();
     process.exit(0);
   }
 
@@ -65,8 +64,6 @@ await failOpen(async () => {
     }).join('\n\n');
 
     deny(`Quadruple Verification BLOCKED session completion:\n\n${summary}\n\nFix these research file issues before completing.`);
-  } else {
-    approve();
   }
 });
 

@@ -2,6 +2,12 @@
 
 All notable changes to the CustomGPT Quadruple Verification plugin.
 
+## [2.2.4] - 2026-12-23
+
+### Fixed
+- **Permission prompts are no longer skipped.** When a check found nothing wrong, the hook answered "approve", which Claude Code treats as permission to run the tool without asking. Clean results now give no decision, so your own permission settings apply. If you relied on the old behavior, you will see prompts again.
+- `plugin.json` now carries the same version as `package.json`. It was stuck at 2.0.0, so marketplace installs did not see later releases as updates.
+
 ## [2.0.0] - 2026-03-03
 
 ### Added

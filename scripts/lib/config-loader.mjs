@@ -5,6 +5,7 @@
  *   1. Plugin defaults (config/default-rules.json)
  *   2. User config (~/.claude/quadruple-verify-config.json)
  *   3. Project config ($PROJECT/.claude/quadruple-verify-config.json)
+ *   4. Project config for any tool ($PROJECT/.quadruple-verification.json)
  *
  * Zero dependencies — Node.js built-ins only.
  */
@@ -23,7 +24,9 @@ export function loadConfig() {
   const userConfig = loadUserConfig();
   const projectConfig = loadProjectConfig();
 
-  return deepMerge(deepMerge(defaults, userConfig), projectConfig);
+  const sharedConfig = loadSharedProjectConfig();
+
+  return [userConfig, projectConfig, sharedConfig].reduce((base, override) => deepMerge(base, override), defaults);
 }
 
 /**
@@ -50,6 +53,13 @@ function loadProjectConfig() {
   const projectRoot = findProjectRoot(process.cwd());
   const projectPath = resolve(projectRoot, '.claude', 'quadruple-verify-config.json');
   return loadJSONFile(projectPath);
+}
+
+/**
+ * Load the project configuration that is not tied to one coding agent.
+ */
+function loadSharedProjectConfig() {
+  return loadJSONFile(resolve(findProjectRoot(process.cwd()), '.quadruple-verification.json'));
 }
 
 /**

@@ -108,6 +108,16 @@ To turn the plugin on for everyone who works on a repo, commit this file to it:
 
 It applies once a teammate opens the project in Claude Code and trusts the folder. See [`docs/team-setup/settings.json`](docs/team-setup/settings.json) for the template.
 
+## Git Hooks and CI
+
+Run the same rules without a coding agent, for example before every commit:
+
+```bash
+npx @customgpt/claude-quadruple-verification verify --staged
+```
+
+It only checks the lines you added, and exits with `1` when it finds a problem. Use `--base main` in CI and `--json` for other tools. See the [guide](https://kirollosatef.github.io/quadruple-verification/docs/#/guide/git-and-ci) for Husky, Lefthook and GitHub Actions.
+
 ## Auto-Updates
 
 - **Automatic:** turn on auto-update for the marketplace in `/plugin` → **Marketplaces**. Claude Code leaves it off by default for marketplaces like this one. The team setup file above turns it on.

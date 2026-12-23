@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 
 // Quadruple Verification — CLI
-// Usage: npx @customgpt/claude-quadruple-verification [--help|--version|--verify|--uninstall]
+// Usage: npx @customgpt/claude-quadruple-verification [verify|--help|--version|--verify|--uninstall]
 
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runVerify, VERIFY_USAGE } from '../scripts/verify.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -77,16 +78,20 @@ function showHelp() {
 
   \x1b[1mCommands:\x1b[0m
     (no args)     Install or update the plugin in Claude Code
+    verify        Check code without an agent (see below)
     --help, -h    Show this help message
     --version, -v Print version number
     --verify      Run the smoke test
     --uninstall   Remove the plugin from Claude Code
 
+  \x1b[1mChecking code without an agent:\x1b[0m
+${VERIFY_USAGE}
+
   \x1b[1mDocs:\x1b[0m https://github.com/${REPO}
 `);
 }
 
-function runVerify() {
+function runSmokeTest() {
   const result = spawnSync(process.execPath, [join(ROOT, 'install', 'verify.mjs')], { stdio: 'inherit' });
   process.exit(result.status ?? 1);
 }
@@ -133,11 +138,12 @@ function runUninstall() {
 // ── Main ──
 
 const COMMANDS = {
+  'verify': () => { process.exitCode = runVerify(process.argv.slice(3)); },
   '--help': showHelp,
   '-h': showHelp,
   '--version': () => console.log(getVersion()),
   '-v': () => console.log(getVersion()),
-  '--verify': runVerify,
+  '--verify': runSmokeTest,
   '--uninstall': runUninstall
 };
 

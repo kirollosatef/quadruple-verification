@@ -2,6 +2,15 @@
 
 All notable changes to the CustomGPT Quadruple Verification plugin.
 
+## [2.4.0] - 2026-12-23
+
+### Added
+- **`verify` command** that runs the rules without a coding agent, for git hooks and CI: `verify <files>`, `verify --staged`, `verify --base <ref>`, with optional `--json` output (#21, #25)
+- Projects can keep their config in `.quadruple-verification.json`, which is not tied to one agent
+
+### Fixed
+- `cycle1.enabled` and `cycle2.enabled` were in the default config but did nothing. Setting them to `false` now turns the cycle off.
+
 ## [2.3.0] - 2026-12-23
 
 ### Changed

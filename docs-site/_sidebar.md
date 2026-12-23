@@ -2,6 +2,7 @@
   - [Home](/)
   - [Quick Start](guide/quick-start.md)
   - [Team Setup](guide/team-setup.md)
+  - [Git Hooks and CI](guide/git-and-ci.md)
   - [Updates](guide/auto-updates.md)
 
 - **Verification Cycles**

@@ -19,9 +19,8 @@
  *   - WebFetch/WebSearch (url field)
  */
 
-import { readStdinJSON, deny, getFileExtension, isResearchFile, failOpen } from './lib/utils.mjs';
-import { runCycle1, runCycle2 } from './lib/rules-engine.mjs';
-import { runCycle4 } from './lib/research-verifier.mjs';
+import { readStdinJSON, deny, getFileExtension, failOpen } from './lib/utils.mjs';
+import { checkOperation } from './lib/verifier.mjs';
 import { logPreTool } from './lib/audit-logger.mjs';
 import { loadConfig } from './lib/config-loader.mjs';
 
@@ -44,18 +43,7 @@ await failOpen(async () => {
     process.exit(0);
   }
 
-  // Route to the appropriate verification cycles
-  let allViolations;
-
-  if (isResearchFile(filePath) && config.cycle4?.enabled !== false) {
-    // Research files → Cycle 4 only
-    allViolations = runCycle4(content, filePath, config);
-  } else {
-    // All other files → Cycles 1 + 2
-    const cycle1Violations = runCycle1(content, fileExt, context, config);
-    const cycle2Violations = runCycle2(content, fileExt, context, config);
-    allViolations = [...cycle1Violations, ...cycle2Violations];
-  }
+  const allViolations = checkOperation({ content, context, filePath }, config);
 
   if (allViolations.length > 0) {
     // Format violation messages

@@ -4,7 +4,7 @@ The plugin works out of the box with sensible defaults. Configuration is optiona
 
 ## Config Merge Order
 
-Configuration is loaded and merged from three sources (later overrides earlier):
+Configuration is loaded and merged from four sources (later overrides earlier):
 
 ```
 config/default-rules.json                          # Plugin defaults
@@ -12,6 +12,8 @@ config/default-rules.json                          # Plugin defaults
 ~/.claude/quadruple-verify-config.json             # User overrides
         ↓ merge
 $PROJECT/.claude/quadruple-verify-config.json      # Project overrides
+        ↓ merge
+$PROJECT/.quadruple-verification.json              # Project overrides, any tool
         ↓
     Final config
 ```
@@ -25,6 +27,7 @@ Deep merge is used: nested objects are merged recursively, arrays are replaced.
 | **Plugin defaults** | `config/default-rules.json` (inside the plugin) | All users |
 | **User config** | `~/.claude/quadruple-verify-config.json` | Current user, all projects |
 | **Project config** | `$PROJECT/.claude/quadruple-verify-config.json` | Current project, all users |
+| **Shared project config** | `$PROJECT/.quadruple-verification.json` | Same as above, for projects that also use git hooks, CI or other agents |
 
 ## Configuration Options
 
@@ -35,6 +38,14 @@ Disable rules by adding their IDs to the `disabledRules` array:
 ```json
 {
   "disabledRules": ["no-todo", "no-empty-pass"]
+}
+```
+
+### Turn Off a Whole Cycle
+
+```json
+{
+  "cycle1": { "enabled": false }
 }
 ```
 

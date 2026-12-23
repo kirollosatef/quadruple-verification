@@ -248,13 +248,15 @@ function _runRules(rules, content, fileExt, context, config) {
     }
 
     // Test pattern against content
-    if (rule.pattern.test(content)) {
+    const match = rule.pattern.exec(content);
+    if (match) {
       const fixSuffix = rule.fix ? `\n  Fix: ${rule.fix}` : '';
       violations.push({
         ruleId: rule.id,
         cycle: rules === CYCLE1_RULES ? 1 : 2,
         message: `${rule.message}${fixSuffix}`,
-        fix: rule.fix || null
+        fix: rule.fix || null,
+        index: match.index
       });
     }
   }

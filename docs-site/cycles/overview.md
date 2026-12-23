@@ -46,7 +46,7 @@ User Request → Claude generates code
 
 Cycles 1, 2, and 4 use **command hooks** — they execute a Node.js script that reads the tool input from stdin, runs pattern matching, and outputs a JSON decision:
 
-- **Approve**: `{"decision": "approve"}` — operation proceeds
+- **Nothing found**: no output — Claude Code's normal permission rules still apply
 - **Block**: `{"decision": "block", "reason": "..."}` — operation is rejected with explanation
 
 Cycle 3 uses a **prompt hook** — it injects a review prompt that asks Claude to self-verify before completing its response.

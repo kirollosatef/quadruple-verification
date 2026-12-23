@@ -7,7 +7,7 @@
  *   1. Reads the hook input from stdin (JSON)
  *   2. Extracts the content to verify based on tool type
  *   3. Runs Cycle 1 (quality) and Cycle 2 (security) rules
- *   4. Outputs { decision: "block", reason: "..." } on violation
+ *   4. Outputs { decision: "block", reason: "..." } on violation, nothing otherwise
  *   5. Logs the decision to the audit trail
  *   6. Fails open on any crash (operation proceeds)
  *
@@ -19,7 +19,7 @@
  *   - WebFetch/WebSearch (url field)
  */
 
-import { readStdinJSON, deny, approve, getFileExtension, isResearchFile, failOpen } from './lib/utils.mjs';
+import { readStdinJSON, deny, getFileExtension, isResearchFile, failOpen } from './lib/utils.mjs';
 import { runCycle1, runCycle2 } from './lib/rules-engine.mjs';
 import { runCycle4 } from './lib/research-verifier.mjs';
 import { logPreTool } from './lib/audit-logger.mjs';
@@ -28,7 +28,6 @@ import { loadConfig } from './lib/config-loader.mjs';
 await failOpen(async () => {
   const input = await readStdinJSON();
   if (!input) {
-    approve();
     process.exit(0);
   }
 
@@ -40,9 +39,8 @@ await failOpen(async () => {
   const { content, context, fileExt, filePath } = extractContent(toolName, toolInput);
 
   if (!content) {
-    // No content to verify — approve
+    // No content to verify
     logPreTool(toolName, 'approve', [], { reason: 'no-content' });
-    approve();
     process.exit(0);
   }
 
@@ -70,7 +68,6 @@ await failOpen(async () => {
     deny(reasonText);
   } else {
     logPreTool(toolName, 'approve', [], { fileExt, context });
-    approve();
   }
 });
 

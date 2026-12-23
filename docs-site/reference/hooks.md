@@ -74,7 +74,7 @@ The `matcher` field is a regex pattern that determines which tool calls trigger 
 ### Hook Types
 
 **Command hooks** run an external script and read its stdout for a decision:
-- Exit 0 with `{"decision": "approve"}` → operation proceeds
+- Exit 0 with no output → nothing found, and Claude Code's normal permission rules still apply
 - Exit 0 with `{"decision": "block", "reason": "..."}` → operation rejected
 - Any error → operation proceeds (fail-open)
 

@@ -23,20 +23,16 @@ export async function readStdinJSON() {
 /**
  * Output a blocking denial to stdout.
  * Claude Code reads this and prevents the tool call.
+ *
+ * There is no matching approve(): Claude Code treats "approve" as permission to
+ * skip the user's own permission prompt. A clean result must print nothing, so
+ * the normal permission flow still runs.
  */
 export function deny(reason) {
   const output = {
     decision: 'block',
     reason
   };
-  process.stdout.write(JSON.stringify(output));
-}
-
-/**
- * Output approval to stdout.
- */
-export function approve() {
-  const output = { decision: 'approve' };
   process.stdout.write(JSON.stringify(output));
 }
 
@@ -108,16 +104,15 @@ export function getSessionId() {
 
 /**
  * Safe wrapper — catches errors and exits cleanly (fail-open).
- * If the hook crashes, the operation proceeds rather than blocking Claude.
+ * If the hook crashes, it gives no decision and Claude Code's normal permission
+ * flow decides.
  */
 export async function failOpen(fn) {
   try {
     await fn();
   } catch (err) {
-    // Fail open: approve and exit 0
     // Log error to stderr for debugging but don't block
     process.stderr.write(`[quadruple-verify] Error (fail-open): ${err.message}\n`);
-    process.stdout.write(JSON.stringify({ decision: 'approve' }));
     process.exit(0);
   }
 }

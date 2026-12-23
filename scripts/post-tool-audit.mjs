@@ -7,17 +7,19 @@
  *   1. Reads the tool execution result from stdin
  *   2. Logs the operation to the JSONL audit trail
  *   3. Optionally runs LLM advisory analysis (when config.llm.enabled)
- *   4. Always exits 0 (never blocks)
+ *   4. Notes file changes, so the Stop hook can ask for a review
+ *   5. Always exits 0 (never blocks)
  *
- * This provides full auditability of every Claude Code operation.
+ * Usage: node post-tool-audit.mjs [--agent claude|codex|copilot]
  */
 
-import { readStdinJSON, isResearchFile, failOpen } from './lib/utils.mjs';
-import { logPostTool, logEntry } from './lib/audit-logger.mjs';
+import { readHookInput, getAgent, isResearchFile, failOpen } from './lib/utils.mjs';
+import { logPostTool, logEntry, requestReview } from './lib/audit-logger.mjs';
 import { loadConfig } from './lib/config-loader.mjs';
+import { readOperations } from './lib/operations.mjs';
 
 await failOpen(async () => {
-  const input = await readStdinJSON();
+  const input = await readHookInput();
   if (!input) {
     process.exit(0);
   }
@@ -29,8 +31,16 @@ await failOpen(async () => {
   // Extract relevant metadata (avoid logging full content for privacy)
   const metadata = {};
 
-  if (toolInput.file_path) {
-    metadata.filePath = toolInput.file_path;
+  const files = readOperations(toolName, toolInput)
+    .filter(operation => operation.context === 'file-write')
+    .map(operation => operation.filePath);
+  const filePath = toolInput.file_path || files[0];
+
+  if (filePath) {
+    metadata.filePath = filePath;
+  }
+  if (files.length > 1) {
+    metadata.filePaths = files;
   }
   if (toolInput.command) {
     // Log first 200 chars of command for auditability without excessive data
@@ -44,14 +54,18 @@ await failOpen(async () => {
   }
 
   // Add applicable cycles context based on file type
-  if (toolInput.file_path) {
-    metadata.applicableCycles = isResearchFile(toolInput.file_path)
+  if (filePath) {
+    metadata.applicableCycles = isResearchFile(filePath)
       ? 'Cycle 4 (Research Verification)'
       : 'Cycles 1-3';
   }
 
   // Log the tool use
-  logPostTool(toolName, metadata);
+  logPostTool(toolName, metadata, config);
+
+  if (files.length > 0 && getAgent() !== 'claude') {
+    requestReview(config);
+  }
 
   // Optional: LLM advisory analysis (fire-and-forget within timeout)
   if (config.llm?.enabled && toolInput.content) {

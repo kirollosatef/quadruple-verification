@@ -2,6 +2,7 @@
   - [Home](/)
   - [Quick Start](guide/quick-start.md)
   - [Team Setup](guide/team-setup.md)
+  - [Other Agents](guide/other-agents.md)
   - [Git Hooks and CI](guide/git-and-ci.md)
   - [Updates](guide/auto-updates.md)
 

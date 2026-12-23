@@ -4,16 +4,18 @@ The plugin works out of the box with sensible defaults. Configuration is optiona
 
 ## Config Merge Order
 
-Configuration is loaded and merged from four sources (later overrides earlier):
+Configuration is loaded and merged from five sources (later overrides earlier):
 
 ```
 config/default-rules.json                          # Plugin defaults
         ↓ merge
 ~/.claude/quadruple-verify-config.json             # User overrides
         ↓ merge
+~/.quadruple-verification/config.json              # User overrides, any agent
+        ↓ merge
 $PROJECT/.claude/quadruple-verify-config.json      # Project overrides
         ↓ merge
-$PROJECT/.quadruple-verification.json              # Project overrides, any tool
+$PROJECT/.quadruple-verification.json              # Project overrides, any agent
         ↓
     Final config
 ```
@@ -26,6 +28,7 @@ Deep merge is used: nested objects are merged recursively, arrays are replaced.
 |--------|------|-------|
 | **Plugin defaults** | `config/default-rules.json` (inside the plugin) | All users |
 | **User config** | `~/.claude/quadruple-verify-config.json` | Current user, all projects |
+| **Shared user config** | `~/.quadruple-verification/config.json` | Current user, all projects, any agent |
 | **Project config** | `$PROJECT/.claude/quadruple-verify-config.json` | Current project, all users |
 | **Shared project config** | `$PROJECT/.quadruple-verification.json` | Same as above, for projects that also use git hooks, CI or other agents |
 

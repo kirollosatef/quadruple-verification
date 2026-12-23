@@ -43,12 +43,12 @@ Hooks are defined in `hooks/hooks.json` using an event-keyed structure:
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool-gate.mjs\"",
-            "timeout": 10000
+            "timeout": 10
           }
         ]
       }

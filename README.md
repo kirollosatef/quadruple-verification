@@ -73,6 +73,15 @@ cd quadruple-verification
 bash install/install.sh
 ```
 
+### Codex and Copilot CLI
+
+```bash
+npx @customgpt/claude-quadruple-verification --agent codex
+npx @customgpt/claude-quadruple-verification --agent copilot
+```
+
+In Codex, also run `/hooks` once and trust the hooks. See [Other Agents](https://kirollosatef.github.io/quadruple-verification/docs/#/guide/other-agents) for what each agent covers.
+
 ### Verify Installation
 ```bash
 node install/verify.mjs

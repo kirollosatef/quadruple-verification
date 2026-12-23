@@ -4,22 +4,28 @@
  * Log location priority:
  *   1. $PROJECT/.claude/quadruple-verify-audit/SESSION_ID.jsonl
  *   2. ~/.claude/quadruple-verify-audit/SESSION_ID.jsonl (fallback)
+ *   Agents other than Claude Code: ~/.quadruple-verification/audit/SESSION_ID.jsonl
  *
  * Zero dependencies — Node.js built-ins only.
  */
 
-import { appendFileSync, mkdirSync, existsSync } from 'node:fs';
+import { appendFileSync, mkdirSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
-import { getSessionId, findProjectRoot } from './utils.mjs';
+import { getAgent, getSessionId, findProjectRoot } from './utils.mjs';
 
 /**
  * Determine the audit log directory.
  */
 function getAuditDir(config = {}) {
   // Config override
-  if (config.auditDir) {
-    return config.auditDir;
+  const customDir = config.auditDir || config.audit?.logDir;
+  if (customDir) {
+    return customDir;
+  }
+
+  if (getAgent() !== 'claude') {
+    return resolve(homedir(), '.quadruple-verification', 'audit');
   }
 
   // Try project-level first
@@ -57,6 +63,8 @@ function getLogFilePath(config = {}) {
  * @param {object} [config] - Config overrides
  */
 export function logEntry(entry, config = {}) {
+  if (config.audit?.enabled === false) return;
+
   try {
     const logPath = getLogFilePath(config);
     const dir = resolve(logPath, '..');
@@ -118,4 +126,27 @@ export function logStop(decision, metadata = {}, config = {}) {
     decision,
     metadata
   }, config);
+}
+
+// ─── Review marker ──────────────────────────────────────────────────────────
+// Remembers, between hook processes, that a session changed files and still
+// needs its Cycle 3 review.
+
+function getReviewMarker(config) {
+  return join(getAuditDir(config), `${getSessionId()}.needs-review`);
+}
+
+export function requestReview(config = {}) {
+  mkdirSync(getAuditDir(config), { recursive: true });
+  writeFileSync(getReviewMarker(config), '');
+}
+
+/**
+ * @returns {boolean} Whether a review was waiting. Asking again returns false.
+ */
+export function takeReviewRequest(config = {}) {
+  const marker = getReviewMarker(config);
+  if (!existsSync(marker)) return false;
+  rmSync(marker);
+  return true;
 }

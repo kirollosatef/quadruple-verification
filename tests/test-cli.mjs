@@ -35,9 +35,11 @@ describe('CLI installer', () => {
     `);
     const bin = join(tmp, 'bin');
     mkdirSync(bin);
-    writeFileSync(join(bin, 'claude.cmd'), `@"${process.execPath}" "${recorder}" %*\r\n`);
-    writeFileSync(join(bin, 'claude'), `#!/bin/sh\nexec "${process.execPath}" "${recorder}" "$@"\n`);
-    chmodSync(join(bin, 'claude'), 0o755);
+    for (const name of ['claude', 'codex', 'copilot']) {
+      writeFileSync(join(bin, `${name}.cmd`), `@"${process.execPath}" "${recorder}" %*\r\n`);
+      writeFileSync(join(bin, name), `#!/bin/sh\nexec "${process.execPath}" "${recorder}" "$@"\n`);
+      chmodSync(join(bin, name), 0o755);
+    }
   });
 
   after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -101,10 +103,28 @@ describe('CLI installer', () => {
     assert.ok(!existsSync(legacyDir));
   });
 
-  it('rejects unknown commands instead of installing', () => {
-    const result = runCli(['--hlep']);
-    assert.equal(result.status, 2);
-    assert.deepEqual(result.calls, []);
+  it('installs in Codex and says the hooks need trust', () => {
+    const result = runCli(['--agent', 'codex']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.calls.slice(2), [
+      'plugin marketplace add kirollosatef/quadruple-verification',
+      'plugin add quadruple-verification@customgpt-quadruple-verification'
+    ]);
+    assert.match(result.stdout, /\/hooks/);
+  });
+
+  it('installs in and uninstalls from Copilot', () => {
+    assert.ok(runCli(['--agent', 'copilot']).calls.includes('plugin install quadruple-verification@customgpt-quadruple-verification'));
+    const result = runCli(['--uninstall', '--agent', 'copilot']);
+    assert.deepEqual(result.calls, ['--version', 'plugin uninstall quadruple-verification@customgpt-quadruple-verification']);
+  });
+
+  it('rejects unknown commands and agents instead of installing', () => {
+    for (const args of [['--hlep'], ['--agent', 'nope'], ['--agent']]) {
+      const result = runCli(args);
+      assert.equal(result.status, 2, args.join(' '));
+      assert.deepEqual(result.calls, []);
+    }
   });
 });
 
